@@ -8,8 +8,8 @@
 // (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
 // in screenshots/ (the first by name is the cover) and run it.
 //
-// Dumpling Duel entrypoint: night market card duel, 5 stalls, 3 lanes,
-// recipe chain Dough-Spice-Herb, steam intents, relics, 10-card pool (game/).
+// Orchid Requiem entrypoint: gothic glasshouse card duel, 5 conservatories, 3 lanes,
+// pollination chain Seed-Bloom-Thorn, prune intents, relics, 24-card pool (game/).
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
@@ -21,11 +21,11 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
-const dumplingDuelEntryTitle = 'Dumpling Duel — Night Market Card Duel · 3 Lanes · Recipe Chain ×3';
-const dumplingDuelPromise = 'Chain Dough into Spice into Herb and win the steamer lanes.';
-const dumplingDuelCampaign = 'Five stalls, five rival chefs, one steam-burst intent to answer.';
-const dumplingDuelBoard = 'Steamer, Wok and Soup lanes: rival dish vs your dish, lane wins hit the rival.';
-const dumplingDuelChain = 'Dough into Spice into Herb lights Recipe Chain x3: +2 every lane, heal 2.';
+const dumplingDuelEntryTitle = 'Orchid Requiem — Glasshouse Card Duel · 3 Lanes · Pollination Chain ×3';
+const dumplingDuelPromise = 'Chain Seed into Bloom into Thorn and win the glasshouse lanes.';
+const dumplingDuelCampaign = 'Five conservatories, five rival botanists, one prune intent to answer.';
+const dumplingDuelBoard = 'Moon Bed, Bee Chapel and Thorn Nave lanes: win lanes to hit the rival.';
+const dumplingDuelChain = 'Seed into Bloom into Thorn lights Pollination Chain x3: +2 every lane, heal 3.';
 console.log(`Handing in ${dumplingDuelEntryTitle}`);
 console.log(dumplingDuelBoard);
 console.log(dumplingDuelChain);
