@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dumpling Duel — Night Market Card Duel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Georgia,'Times New Roman',serif}
+body{background:#173f3a;display:flex;align-items:center;justify-content:center;min-height:100vh}
+#app{width:1280px;height:720px;position:relative;overflow:hidden;background:linear-gradient(180deg,#f7e8c3 0,#f3d9a4 46%,#e8b877 100%);color:#263238;box-shadow:0 20px 60px #0008}
+#app:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(circle at 12% 8%,#ff6b5e55 0 34px,transparent 35px),
+ radial-gradient(circle at 88% 6%,#ffb70355 0 30px,transparent 31px),
+ radial-gradient(circle at 70% 14%,#2a9d8f44 0 24px,transparent 25px),
+ repeating-linear-gradient(90deg,transparent 0 118px,#7a4a2122 118px 120px);pointer-events:none}
+.top{position:relative;height:64px;display:flex;align-items:center;gap:14px;padding:8px 16px;background:#173f3a;color:#fff7df;border-bottom:5px solid #e4572e}
+.logo{font-size:34px;font-weight:900;letter-spacing:1px;white-space:nowrap}.logo span{color:#ffb703}
+.sub{font-size:11px;letter-spacing:2.5px;color:#bfe3db;white-space:nowrap}
+.route{flex:1;display:flex;align-items:center;justify-content:center;gap:0}
+.stop{text-align:center;width:92px;position:relative;font-size:11px;font-weight:700;color:#cfe8e1}
+.stop:before{content:"";display:block;width:30px;height:30px;margin:0 auto 2px;border-radius:50%;background:#fff7df;border:3px solid #ffb703}
+.stop.done:before{background:#2a9d8f}.stop.now:before{background:#e4572e;box-shadow:0 0 0 5px #ffb70366}
+.stop:not(:last-child):after{content:"";position:absolute;top:16px;left:62px;width:58px;border-top:3px dashed #ffb703}
+.chip{background:#fff7df;color:#173f3a;border-radius:12px;padding:5px 12px;text-align:center;min-width:74px}
+.chip b{font-size:22px;display:block;line-height:1}.chip small{font-size:9px;letter-spacing:1.5px;font-weight:700}
+.main{height:376px;position:relative;display:grid;grid-template-columns:238px 1fr 238px;gap:12px;padding:12px 14px 0}
+.panel{background:#fffaf0ee;border:3px solid #173f3a;border-radius:18px;box-shadow:0 5px 0 #173f3a33;padding:10px}
+.rival{text-align:center;background:linear-gradient(180deg,#fff3d6,#ffe3ae)}
+.rival h2{font-size:25px;letter-spacing:.5px}.rival .role{font-size:11px;letter-spacing:2px;color:#8a5a2b;font-weight:700}
+.chef{width:132px;height:132px;margin:4px auto}
+.hp{display:flex;align-items:center;justify-content:center;gap:8px}
+.hp b{font-size:54px;color:#d62828;line-height:.95}.hp small{font-weight:900;letter-spacing:1px}
+.bar{height:12px;background:#e9dcc3;border:2px solid #173f3a;border-radius:99px;overflow:hidden;margin:5px 8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e4572e,#ffb703)}
+.intent{margin-top:8px;background:#d62828;color:white;border-radius:14px;padding:8px;border:3px solid #7f1d1d}
+.intent small{letter-spacing:2px;font-weight:900;font-size:10px}.intent b{font-size:27px;display:block;line-height:1.05}
+.intent p{font-size:12px;background:#fff3;color:white;border-radius:8px;padding:4px;margin-top:5px}
+.lanes{display:flex;flex-direction:column;gap:10px}
+.lane{height:112px;background:#fffaf0f2;border:3px solid #173f3a;border-radius:18px;display:grid;grid-template-columns:118px 1fr 92px 1fr 118px;align-items:center;padding:8px 12px;gap:10px;cursor:pointer;box-shadow:0 5px 0 #173f3a33}
+.lane.sel{outline:5px solid #ffb703}.lane.win{background:#e7f6df}.lane.lose{background:#fde8e0}
+.lname{font-weight:900;font-size:17px}.lname small{display:block;color:#8a5a2b;font-size:11px;letter-spacing:1px}
+.dish{background:white;border:2.5px solid #263238;border-radius:14px;height:92px;padding:6px 8px;position:relative;overflow:hidden}
+.dish.r{border-color:#d62828;background:#fff5f2}.dish.y{border-color:#2a9d8f;background:#f2fbf7}
+.dish h4{font-size:15px;white-space:nowrap}.dish p{font-size:11.5px;color:#546e7a;line-height:1.25}
+.dish .pow{position:absolute;right:7px;bottom:3px;font-size:34px;font-weight:900}
+.dish.r .pow{color:#d62828}.dish.y .pow{color:#178a78}
+.dish .ic{font-size:44px;float:left;margin-right:6px}
+.vs{text-align:center}.vs b{font-size:38px;display:block;line-height:1}.vs small{font-weight:900;letter-spacing:1px;font-size:10px}
+.vs .diff{font-size:20px;font-weight:900;color:#178a78}.vs .diff.neg{color:#d62828}
+.side{overflow:hidden}.side h3{font-size:15px;letter-spacing:1.5px;border-bottom:2px solid #e8d9b8;padding-bottom:5px;margin-bottom:7px}
+.chain{background:#173f3a;color:#fff7df;border-radius:14px;padding:9px;text-align:center;margin-bottom:10px}
+.chain b{font-size:21px;color:#ffb703;display:block}.chain p{font-size:12.5px;line-height:1.35}
+.log{font-size:12.5px;line-height:1.45}.log div{padding:4px 0;border-bottom:1px dashed #e0cfa8}
+.relic{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
+.hand{position:relative;display:flex;gap:12px;align-items:flex-end;padding:12px 14px 14px}
+.you{width:238px;background:#173f3a;color:#fff7df;border-radius:18px;padding:11px 14px;border:3px solid #0d2b27}
+.you h3{font-size:20px}.you .stats{font-size:15px;margin-top:4px;line-height:1.5}.you b{color:#ffb703;font-size:20px}
+.cards{flex:1;display:flex;gap:11px;justify-content:center}
+.card{width:154px;height:184px;background:white;border:3.5px solid #263238;border-radius:18px;padding:9px;cursor:pointer;position:relative;transition:transform .15s;box-shadow:0 7px 0 #173f3a44}
+.card:hover{transform:translateY(-10px) rotate(-1deg)}.card.sel{transform:translateY(-16px);outline:5px solid #ffb703}
+.card.cant{opacity:.55}
+.card .cost{position:absolute;top:-13px;left:-11px;width:40px;height:40px;border-radius:50%;background:#ffb703;border:3px solid #263238;font-size:22px;font-weight:900;display:grid;place-items:center}
+.card .suit{position:absolute;top:8px;right:9px;font-size:10px;font-weight:900;letter-spacing:1px;padding:3px 7px;border-radius:99px;color:white}
+.card .art{height:68px;border-radius:12px;display:grid;place-items:center;font-size:58px;margin:14px 0 7px}
+.card h4{font-size:18px;line-height:1.05;min-height:38px}.card p{font-size:12.5px;color:#455a64;line-height:1.3}
+.card .pow{position:absolute;right:10px;bottom:5px;font-size:30px;font-weight:900}
+.s-dough{background:#e4572e}.s-spice{background:#d62828}.s-herb{background:#2a9d8f}.s-broth{background:#277da1}
+.a-dough{background:#ffe8d6}.a-spice{background:#ffe0e0}.a-herb{background:#dcf2e3}.a-broth{background:#dceefb}
+.end{width:150px;height:96px;border-radius:20px;border:4px solid #7f1d1d;background:linear-gradient(180deg,#f0713a,#d62828);color:white;font-size:27px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #7f1d1d}
+.end small{display:block;font-size:11px;letter-spacing:1px}
+.screen{position:absolute;inset:0;display:none;place-items:center;background:#173f3ae8;z-index:5;text-align:center;color:#fff7df;padding:40px}
+.screen.on{display:grid}.screen h1{font-size:76px}.screen h1 span{color:#ffb703}.screen p{font-size:21px;margin:14px auto;max-width:760px;line-height:1.45}
+.screen button{font-size:24px;font-weight:900;padding:14px 34px;border-radius:16px;border:3px solid #263238;background:#ffb703;cursor:pointer}
+.reward{display:flex;gap:18px;justify-content:center;margin-top:18px}.reward .card{text-align:left;color:#263238}
+.toast{position:absolute;left:63%;top:352px;transform:translate(-50%,-50%) rotate(-3deg);font-size:52px;font-weight:900;color:#d62828;text-shadow:3px 3px 0 #fff,6px 6px 0 #ffb703;z-index:4;pointer-events:none}
+@media(max-width:1300px){#app{transform:scale(.96)}}
+</style></head><body>
+<div id="app">
+ <div class="top">
+  <div><div class="logo">DUMPLING <span>DUEL</span></div><div class="sub">NIGHT MARKET · CARD DUEL</div></div>
+  <div class="route" id="route"></div>
+  <div class="chip"><b id="turn">3</b><small>TURN</small></div>
+  <div class="chip"><b id="gold">47</b><small>🪙 GOLD</small></div>
+  <div class="chip"><b id="deck">13</b><small>DECK</small></div>
+ </div>
+ <div class="main">
+  <section class="panel rival">
+   <h2 id="rname">MADAME BAO</h2><div class="role">★ STEAM QUEEN ★</div>
+   <svg class="chef" viewBox="0 0 140 140"><circle cx="70" cy="76" r="48" fill="#ffd9b3" stroke="#263238" stroke-width="4"/><ellipse cx="70" cy="34" rx="42" ry="24" fill="#fff" stroke="#263238" stroke-width="4"/><rect x="34" y="42" width="72" height="16" rx="8" fill="#fff" stroke="#263238" stroke-width="4"/><circle cx="52" cy="76" r="5" fill="#263238"/><circle cx="88" cy="76" r="5" fill="#263238"/><path d="M52 98 Q70 88 88 98" stroke="#d62828" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="38" cy="92" r="9" fill="#ff9e9e"/><circle cx="102" cy="92" r="9" fill="#ff9e9e"/><path d="M20 132 Q70 104 120 132 L120 140 L20 140Z" fill="#d62828" stroke="#263238" stroke-width="4"/></svg>
+   <div class="hp"><b id="rhp">18</b><small>HP<br>/ 30</small></div>
+   <div class="bar"><i id="rbar" style="width:60%"></i></div>
+   <div class="intent"><small>⚠ INTENT — NEXT TURN</small><b>♨ STEAM BURST <span id="intent">9</span></b><p>Answer: Herb cools it · Broth blocks · win a lane to interrupt</p></div>
+  </section>
+  <section class="lanes" id="lanes"></section>
+  <aside class="panel side">
+   <div class="chain"><small>RECIPE CHAIN</small><b>DOUGH → SPICE → HERB ×3</b><p id="chainTxt">Chain live: +6 power, draw 1, heal 2.<br><b>5 STALLS · 10 CARDS · 3 RELICS</b></p></div>
+   <h3>🏮 MARKET LOG</h3><div class="log" id="log"></div>
+   <h3 style="margin-top:10px">✦ RELICS</h3>
+   <div class="relic"><span>🥟 Bamboo Steamer</span><b>relic</b></div>
+   <div class="relic"><span>🌶 Chili Oil Jar</span><b>relic</b></div>
+   <div class="relic"><span>🍵 Jasmine Pot</span><b>2/5</b></div>
+  </aside>
+ </div>
+ <div class="toast" id="toast"></div>
+ <div class="hand">
+  <div class="you"><h3>YOU — AH MEI</h3><div class="stats">♥ <b id="php">24</b>/30 &nbsp; 🛡 Block <b id="block">6</b><br>⚡ Energy <b id="energy">3</b>/3 &nbsp; 🥟 Chain <b id="chainN">2</b>/3</div></div>
+  <div class="cards" id="hand"></div>
+  <button class="end" id="end">END TURN<small>Madame Bao acts</small></button>
+ </div>
+ <div class="screen" id="screen"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SUITS={dough:['DOUGH','🥟'],spice:['SPICE','🌶️'],herb:['HERB','🌿'],broth:['BROTH','🍜']};
+const POOL=[
+ {n:'Pork Bao',s:'dough',c:1,p:7,t:'+7 power to a lane.'},
+ {n:'Chili Oil',s:'spice',c:1,p:6,t:'+6 power. Spice beats Herb +2.'},
+ {n:'Basil Fold',s:'herb',c:0,p:4,t:'+4 power. Cool intent −3.'},
+ {n:'Golden Broth',s:'broth',c:1,p:5,t:'+5 power. Gain 5 Block.'},
+ {n:'Dragon Wonton',s:'dough',c:2,p:11,t:'+11 power to a lane.'},
+ {n:'Sichuan Kiss',s:'spice',c:2,p:10,t:'+10 power. Burn rival 2.'},
+ {n:'Mint Steam',s:'herb',c:1,p:7,t:'+7 power. Heal 3.'},
+ {n:'Jade Soup',s:'broth',c:2,p:9,t:'+9 power. Draw 1.'},
+ {n:'Soup Dumpling',s:'dough',c:1,p:8,t:'+8 power if lane is losing.'},
+ {n:'Pepper Rain',s:'spice',c:1,p:5,t:'+5 power to every lane.'},
+];
+const RIVALS=[
+ {n:'MADAME BAO',role:'STEAM QUEEN',hp:30,intent:9},
+ {n:'UNCLE WOK',role:'FLAME KEEPER',hp:34,intent:11},
+ {n:'SISTER MISO',role:'BROTH WITCH',hp:38,intent:12},
+ {n:'CAPTAIN CHILI',role:'SPICE PIRATE',hp:42,intent:14},
+ {n:'THE EMPEROR',role:'GOLDEN PALATE',hp:50,intent:16},
+];
+const STOPS=['Lantern Row','Spice Alley','Tea Court','Wok Dock','Golden Stall'];
+let S;
+function fresh(staged){
+ S={stage:1,turn:staged?3:1,gold:staged?47:20,php:staged?24:30,block:staged?6:0,energy:3,chain:staged?2:0,selLane:1,selCard:-1,
+ rival:{...RIVALS[0],hp:staged?18:30},
+ lanes:[
+  {name:'STEAMER LANE',sub:'first to 12 wins',r:{n:'Iron Bao',p:staged?9:6,ic:'🥟'},y:{n:'Pork Bao',p:staged?7:0,ic:'🥟'}},
+  {name:'WOK LANE',sub:'winner burns rival',r:{n:'Chili Crab',p:staged?8:7,ic:'🦀'},y:{n:'Dragon Wonton',p:staged?14:0,ic:'🐉'}},
+  {name:'SOUP LANE',sub:'winner heals you',r:{n:'Miso Ghost',p:staged?6:5,ic:'👻'},y:{n:'Golden Broth',p:staged?6:0,ic:'🍜'}}],
+ hand:staged?[POOL[0],POOL[1],POOL[2],POOL[3],POOL[4]]:[POOL[0],POOL[1],POOL[2],POOL[3],POOL[6]],
+ deck:13,log:staged?['<b>RECIPE CHAIN ×3</b> — bonus live.','Dragon Wonton wins Wok Lane <b>−12</b>.','Madame Bao steams up Burst 9.']:['Win lanes to hurt the rival.','Play Dough → Spice → Herb for Chain ×3.']};
+ if(staged)S.stage=1;
+ render();
+}
+function laneDiff(l){return l.y.p-l.r.p}
+function render(){
+ $('route').innerHTML=STOPS.map((s,i)=>`<div class="stop ${i<S.stage?'done':i===S.stage?'now':''}">${s}</div>`).join('');
+ $('turn').textContent=S.turn;$('gold').textContent=S.gold;$('deck').textContent=S.deck;
+ $('rname').textContent=S.rival.n;$('rhp').textContent=Math.max(0,S.rival.hp);
+ $('rbar').style.width=Math.max(0,S.rival.hp/S.rival.hpMax*100||S.rival.hp/30*100)+'%';
+ $('intent').textContent=S.rival.intent;$('php').textContent=S.php;$('block').textContent=S.block;
+ $('energy').textContent=S.energy;$('chainN').textContent=S.chain;
+ $('lanes').innerHTML=S.lanes.map((l,i)=>{const d=laneDiff(l);return `
+ <div class="lane ${i===S.selLane?'sel':''} ${d>0?'win':d<0?'lose':''}" onclick="pickLane(${i})">
+  <div class="lname">${l.name}<small>${l.sub}</small></div>
+  <div class="dish r"><span class="ic">${l.r.ic}</span><h4>${l.r.n}</h4><p>Rival dish</p><span class="pow">${l.r.p}</span></div>
+  <div class="vs"><small>YOU ${l.y.p} — ${l.r.p} RIVAL</small><b>VS</b><span class="diff ${d<0?'neg':''}">${d>0?'+':''}${d}</span></div>
+  <div class="dish y"><span class="ic">${l.y.ic}</span><h4>${l.y.n}</h4><p>Your dish</p><span class="pow">${l.y.p}</span></div>
+  <div class="lname" style="text-align:right">${d>0?'🏆 WINNING':d<0?'⚠ LOSING':'⚖ TIED'}<small>${i===S.selLane?'▶ play here':'click lane'}</small></div>
+ </div>`}).join('');
+ $('log').innerHTML=S.log.slice(0,3).map(x=>`<div>${x}</div>`).join('');
+ $('hand').innerHTML=S.hand.map((c,i)=>`
+ <div class="card ${i===S.selCard?'sel':''} ${c.c>S.energy?'cant':''}" onclick="playCard(${i})">
+  <div class="cost">${c.c}</div><div class="suit s-${c.s}">${SUITS[c.s][0]}</div>
+  <div class="art a-${c.s}">${SUITS[c.s][1]}</div><h4>${c.n}</h4><p>${c.t}</p><span class="pow">${c.p}</span>
+ </div>`).join('');
+}
+window.pickLane=i=>{S.selLane=i;render()};
+window.playCard=i=>{
+ const c=S.hand[i];if(!c||c.c>S.energy)return;
+ S.energy-=c.c;const lane=S.lanes[S.selLane];
+ let bonus=0;
+ if(c.s==='spice')bonus=2;
+ lane.y={n:c.n,p:lane.y.p+c.p+bonus,ic:SUITS[c.s][1]};
+ if(c.s==='broth')S.block+=5;
+ if(c.s==='herb'){S.php=Math.min(30,S.php+3);S.rival.intent=Math.max(0,S.rival.intent-3)}
+ if(c.n==='Pepper Rain')S.lanes.forEach(l=>l.y.p+=2);
+ const order=['dough','spice','herb'];
+ S.chain=c.s===order[S.chain]?S.chain+1:(c.s==='dough'?1:0);
+ if(S.chain>=3){S.lanes.forEach(l=>l.y.p+=2);S.php=Math.min(30,S.php+2);S.log.unshift('<b>RECIPE CHAIN ×3!</b> +2 every lane, heal 2.');S.chain=0;$('toast').textContent='CHAIN ×3!'}
+ else S.log.unshift(`${c.n} → ${lane.name} <b>+${c.p+bonus}</b>.`);
+ S.hand.splice(i,1);S.hand.push(POOL[Math.floor(Math.random()*POOL.length)]);
+ render();
+};
+$('end').onclick=()=>{
+ let dmg=0;
+ S.lanes.forEach(l=>{const d=laneDiff(l);if(d>0)dmg+=d;});
+ if(dmg>0){S.rival.hp-=dmg;$('toast').textContent='−'+dmg;S.log.unshift(`Lane wins hit ${S.rival.n} for <b>${dmg}</b>.`)}
+ const incoming=Math.max(0,S.rival.intent-S.block);
+ S.php-=incoming;S.block=0;
+ S.log.unshift(`${S.rival.n} Steam Burst hits you for <b>${incoming}</b>.`);
+ S.turn++;S.energy=3;S.rival.intent+=1;
+ S.lanes.forEach(l=>{l.r.p+=2+Math.floor(Math.random()*3)});
+ if(S.rival.hp<=0)return reward();
+ if(S.php<=0)return showLoss();
+ render();
+};
+function reward(){
+ const picks=[POOL[4],POOL[5],POOL[7]];
+ $('screen').className='screen on';
+ $('screen').innerHTML=`<div><h1>STALL <span>CLEARED!</span></h1><p>${S.rival.n} bows to your dumplings. Choose 1 card for the next stall.</p>
+ <div class="reward">${picks.map((c,i)=>`<div class="card" onclick="takeReward(${i})"><div class="cost">${c.c}</div><div class="suit s-${c.s}">${SUITS[c.s][0]}</div><div class="art a-${c.s}">${SUITS[c.s][1]}</div><h4>${c.n}</h4><p>${c.t}</p><span class="pow">${c.p}</span></div>`).join('')}</div></div>`;
+ window._picks=picks;
+}
+window.takeReward=i=>{S.hand.push(window._picks[i]);S.stage=Math.min(4,S.stage+1);S.rival={...RIVALS[S.stage]};S.rival.hpMax=S.rival.hp;$('screen').className='screen';S.log.unshift('New rival: <b>'+S.rival.n+'</b>.');render()};
+function showLoss(){
+ $('screen').className='screen on';
+ $('screen').innerHTML=`<div><h1>STEAMED <span>OUT</span></h1><p>Madame Bao keeps the Golden Stall… this time. Turns survived: ${S.turn} · Gold: ${S.gold} · Stall reached: ${S.stage+1}/5</p><button onclick="location.reload()">↻ DUEL AGAIN</button></div>`;
+}
+const shot=new URLSearchParams(location.search).get('shot');
+fresh(shot==='cover'||shot==='reward'||shot==='loss');
+S.rival.hpMax=30;render();
+if(shot==='title'){
+ $('screen').className='screen on';
+ $('screen').innerHTML=`<div><div style="font-size:90px">🥟🌶️🌿</div><h1>DUMPLING <span>DUEL</span></h1>
+ <p>5 night-market stalls · 3 lanes · Recipe Chain ×3<br>Out-cook Madame Bao, Uncle Wok and the Emperor — lane by lane.</p>
+ <button onclick="document.getElementById('screen').className='screen'">▶ START DUEL</button></div>`;
+}
+if(shot==='reward')reward();
+if(shot==='loss'){S.php=0;showLoss()}
+</script></body></html>
